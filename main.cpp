@@ -15,14 +15,16 @@ typedef struct{
 } Dato ;
 
 
-float EuroSterlina(void);
-float SterlinaDollaro(void);
-float EuroDollaro(void);
+void EuroSterlina(void);
+void SterlinaDollaro(void);
+void EuroDollaro(void);
 void ScriviNelFile();
 
-#define cambioEuroDollari 1.16f;
-#define cambioEuroSterlina 0.87f;
-#define cambioSterlinaDollaro 1.34f;
+float CalcolaPrezzo(float);
+
+#define cambioEuroDollari 1.16f
+#define cambioEuroSterlina 0.87f
+#define cambioSterlinaDollaro 1.34f
 
 mutex m;
 bool continua;
@@ -36,42 +38,48 @@ int main(){
     thread t2(SterlinaDollaro);
     thread t3(EuroDollaro);
 
-    this_thread::sleep_for(chrono::milliseconds(5));
+    thread t4 (ScriviNelFile);
+
+    this_thread::sleep_for(chrono::seconds(5));
     continua=false;
 
     t1.join();
     t2.join();
     t3.join();
+    t4.join();
     cout<<"Fine";
     file.close();
 
 return 0;
 }
 
-float EuroSterlina() {
+void EuroSterlina() {
     srand(time(NULL) );
     while (continua) {
+    this_thread::sleep_for(chrono::milliseconds(100));
         m.lock();
-            dati.euro_sterlina= cambioEuroSterlina + rand()%10 - rand()%10;
+            dati.euro_sterlina= CalcolaPrezzo(cambioEuroSterlina);
             dati.time = time(nullptr);
         m.unlock();
     }
 
 }
-float SterlinaDollaro() {
+void SterlinaDollaro() {
     srand(time(NULL) *2);   //diverso dagli altri
     while (continua) {
+        this_thread::sleep_for(chrono::milliseconds(100));
         m.lock();
-        dati.sterlina_dollaro= cambioSterlinaDollaro + rand()%10 - rand()%10;
+        dati.sterlina_dollaro= CalcolaPrezzo(cambioSterlinaDollaro);
         dati.time = time(nullptr);
         m.unlock();
     }
 }
-float EuroDollaro() {
+void EuroDollaro() {
     srand(time(NULL) *3);   //seed diverso dagli altri
     while (continua) {
+        this_thread::sleep_for(chrono::milliseconds(100));
         m.lock();
-        dati.euro_dollaro= cambioEuroDollari + rand()%10 - rand()%10;
+        dati.euro_dollaro= CalcolaPrezzo(cambioEuroDollari);
         dati.time = time(nullptr);
         m.unlock();
     }
@@ -79,6 +87,18 @@ float EuroDollaro() {
 
 void ScriviNelFile() {
     string ris;
-    ris = to_string(dati.time)+";"+to_string(dati.euro_dollaro)+";"+to_string(dati.euro_sterlina)+";"+to_string(dati.sterlina_dollaro )+ '\n';
-    file<<ris;
+    while(continua){
+    this_thread::sleep_for(chrono::seconds(1));
+        m.lock();
+        ris = to_string(dati.time)+";"+to_string(dati.euro_dollaro)+";"+to_string(dati.euro_sterlina)+";"+to_string(dati.sterlina_dollaro )+ '\n';
+        m.unlock();
+        cout<<ris;
+        file<<ris;
+    }
+}
+
+float CalcolaPrezzo(float f) {
+    float percentuale= ((float) (+rand()%10 - rand()%10));
+    float prezzo =f + percentuale*f /100;
+    return prezzo;
 }
