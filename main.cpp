@@ -3,6 +3,7 @@
 #include <thread>
 #include <ctime>    //per timestamp
 
+#include <string>
 #include  <fstream>
 
 
@@ -33,6 +34,7 @@ Dato dati;
 
 int main(){
     continua=true;
+    file<<"Tempo;Euro-Dollaro;Euro-Sterlina;Sterlina-Dollaro\n";
 
     thread t1(EuroSterlina);
     thread t2(SterlinaDollaro);
@@ -94,6 +96,7 @@ void ScriviNelFile() {
         m.unlock();
         cout<<ris;
         file<<ris;
+
     }
 }
 
